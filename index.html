@@ -36,6 +36,11 @@ input,select{height:46px;width:100%;border:2px solid #35200a59;border-radius:12p
 .card label{display:flex;align-items:center;gap:10px}.card label select{width:auto}
 .card .row{justify-content:space-between}.tip{font-size:15px}
 @media(max-width:620px){.home{grid-template-columns:minmax(0,1fr)}.hero svg{width:190px}}
+.list{display:grid;gap:inherit}
+.home.many{grid-template-columns:minmax(0,1fr);align-content:center;gap:1.5vh}
+.many .hero{display:flex;align-items:center;justify-content:center;gap:16px}.many .hero svg{width:64px;flex:none}.many .hero h1{font-size:6vh;font-size:clamp(26px,6vh,64px)}.many .hero p{display:none}
+@media(min-width:700px){.many .list{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:1vh 2vw}}
+.stage .lots{gap:.8vh .8vw}.stage .lots span{font-size:3vh;font-size:clamp(13px,3vh,34px);padding:.2em .7em}
 /* game */
 .game{flex:1;display:flex;flex-direction:column}#tap{cursor:pointer}
 .bar{display:flex;gap:8px;align-items:center;padding:8px 2vw;padding:8px max(12px,2vw)}
@@ -75,6 +80,7 @@ input,select{height:46px;width:100%;border:2px solid #35200a59;border-radius:12p
 .intro h2{font-size:17vw;font-size:min(17vw,38vh)}.intro p{font-size:9vh;font-size:clamp(20px,9vh,110px)}
 }
 @media(min-width:1200px) and (min-height:640px){.home{max-width:none;padding-inline:5vw;font-size:3.6vh}.hero svg{width:50vh}.hero h1{font-size:11vh}.card{padding:3vh;gap:1.8vh;border-radius:3vh}.home input,.home select{font-size:3.4vh;height:7.4vh}.home button{min-height:7.4vh}.home .tip{font-size:2.9vh}.pl{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 6vh}.pl button{font-size:3.4vh}}
+@media(min-width:1200px) and (min-height:640px){.home.many{padding-inline:3vw}.many .hero svg{width:9vh}.many .hero h1{font-size:7vh}.many .pl input,.many .pl select{--h:calc(60vh/var(--rows) - 1vh);height:var(--h);max-height:7.4vh;min-height:32px;font-size:2.7vh}.many .pl button{min-height:0;height:100%}.many .card{padding:2vh 2vw;gap:1.4vh}}
 @media(max-height:480px){.bar{padding-block:3px}.home{padding-block:8px}.card{gap:6px;padding:12px}}
 @supports not (aspect-ratio:1/1){.row>*{margin:.5vh .6vw}.stage>*{margin:.7vh 0}.rank span{margin:.4vh .5vw}}
 </style>
@@ -125,11 +131,13 @@ var _a, _b, _c;
 {
   let deal2 = function() {
     var _a2;
-    const p = P(), a = p.l === "kid" ? KID : STEPS, pool = a[Math.min((START[p.l] || 0) + Math.max(0, S.r - 1), a.length - 1)], old = (_a2 = S.w) == null ? void 0 : _a2.w;
-    let free = pool.filter((x) => !S.used.includes(x.w));
+    const p = P(), a = p.l === "kid" ? KID : STEPS, at = Math.min((START[p.l] || 0) + Math.max(0, S.r - 1), a.length - 1), old = (_a2 = S.w) == null ? void 0 : _a2.w, new_ = (x) => !S.used.includes(x.w);
+    let free = [];
+    for (const l of a.map((l2, i) => [Math.abs(i - at), l2]).sort((x, y) => x[0] - y[0])) if ((free = l[1].filter(new_)).length) break;
     if (!free.length) {
-      S.used = S.used.filter((u) => !pool.some((x) => x.w === u));
-      free = pool.filter((x) => x.w !== old);
+      const all = [].concat(...a).map((x) => x.w);
+      S.used = S.used.filter((u) => !all.includes(u));
+      free = a[at].filter((x) => x.w !== old);
     }
     S.w = free[Math.random() * free.length | 0];
     S.used.push(S.w.w);
@@ -255,7 +263,52 @@ smile|A happy look on your face|Her _ lit up the room.
 bread|You use it to make a sandwich|We baked fresh _ today.
 three|The number after two|A tricycle has _ wheels.
 chair|A seat with a back|Pull up a _ and sit down.
-funny|It makes you laugh|Grandpa told a _ joke.`,
+funny|It makes you laugh|Grandpa told a _ joke.
+bell|It rings when you shake it
+duck|A bird that says quack
+fast|Very quick
+gift|A present
+hill|Smaller than a mountain
+king|A man who rules a land
+leaf|It grows on a tree
+nose|You smell with it
+pink|A light red color
+road|Cars drive on it
+soap|You wash your hands with it
+wind|Moving air
+bath|You sit in warm water to get clean
+corn|A yellow vegetable on a cob
+farm|A place with cows and crops
+gold|A shiny yellow metal
+swim|To move through water
+kite|A toy that flies in the wind
+brush|You use it on your hair or teeth
+beach|Sand next to the sea
+clock|It tells the time
+cloud|White and fluffy in the sky
+dance|To move to music
+dream|What you see while you sleep
+earth|The planet we live on
+grass|It is green and grows in the yard
+horse|An animal you can ride
+juice|A drink made from fruit
+mouse|A tiny animal with a long tail
+night|When it is dark outside
+party|A fun time with friends and cake
+queen|A woman who rules a land
+river|Water that flows to the sea
+sheep|A farm animal with wool
+snake|A long animal with no legs
+spoon|You eat soup with it
+story|Something you read or tell
+table|You eat dinner at it
+teeth|You chew with them
+tiger|A big orange cat with stripes
+train|It rides on tracks
+winter|The coldest season
+yellow|The color of a lemon
+rabbit|An animal with long ears that hops
+pencil|You write with it and can erase it`,
     mid: `because|For the reason that|We stayed inside _ it was raining.
 friend|Someone you like and trust|My best _ lives next door.
 kitchen|The room where you cook|The _ smells like cookies.
@@ -285,7 +338,62 @@ birthday|The day you were born, each year|We sang on her _.
 scissors|A tool for cutting paper|Use the _ to cut the ribbon.
 chocolate|A sweet made from cocoa|Hot _ is the best winter drink.
 different|Not the same|My socks are two _ colors.
-Wednesday|The day after Tuesday|We have practice every _.`,
+Wednesday|The day after Tuesday|We have practice every _.
+answer|What you give to a question
+autumn|The season when leaves fall
+balloon|You blow it up for a party
+bicycle|It has two wheels and pedals
+bridge|You use it to cross over a river
+caught|Grabbed something that was thrown
+cereal|A breakfast food you eat with milk
+circus|A show with clowns and acrobats
+cousin|Your aunt or uncle's child
+daughter|A girl child of a parent
+doctor|A person who helps you when you are sick
+eighteen|The number after seventeen
+enough|As much as you need
+famous|Known by many people
+feather|It covers a bird
+February|The second month of the year
+garage|A place to park a car
+ghost|A spooky spirit
+hospital|A place where sick people get care
+hungry|Needing food
+jewelry|Rings, necklaces and bracelets
+juggle|To keep several balls in the air
+ladder|You climb it to reach high places
+lettuce|A leafy green in salad
+lightning|A bright flash in a storm
+medicine|It helps you get well
+monkey|An animal that swings in trees
+muscle|It makes your body strong
+nephew|Your brother's or sister's son
+octopus|A sea animal with eight arms
+orchestra|A large group of musicians
+pajamas|Clothes you sleep in
+piano|An instrument with black and white keys
+picture|A drawing or a photo
+pirate|A robber at sea
+planet|Mars is one
+popcorn|A snack you eat at the movies
+potato|A vegetable used to make fries
+princess|The daughter of a king
+pumpkin|An orange vegetable for Halloween
+science|The study of the natural world
+secret|Something you do not tell
+skeleton|All the bones in a body
+spaghetti|Long thin noodles
+squirrel|A small animal that hides nuts
+stomach|The body part where food goes
+strawberry|A red fruit with tiny seeds
+thirsty|Needing a drink
+tongue|You taste with it
+tornado|A spinning storm
+trouble|A problem
+umbrella|It keeps you dry in the rain
+vegetable|Carrots and broccoli are examples
+volcano|A mountain that erupts
+wrestle|To fight by holding and pinning`,
     hard: `necessary|Needed; must be done|A helmet is _ when you ride.
 rhythm|A regular beat in music|She tapped her foot to the _.
 restaurant|A place where you pay to eat a meal|We booked a table at the _.
@@ -315,7 +423,77 @@ hygiene|Keeping yourself clean|Washing your hands is good _.
 bizarre|Very strange|I had a _ dream last night.
 cemetery|A place where people are buried|The old _ is on the hill.
 nauseous|Feeling sick to your stomach|The winding road made me _.
-tomorrow|The day after today|We leave early _ morning.`,
+tomorrow|The day after today|We leave early _ morning.
+absence|The state of being away
+achieve|To reach a goal
+acquire|To get something
+address|Where someone lives
+aisle|A walkway between rows of seats
+amateur|Someone who does something for fun, not pay
+ancient|Very, very old
+apparent|Easy to see or understand
+argument|A disagreement in words
+athlete|A person who plays sports
+awkward|Clumsy or uncomfortable
+bouquet|A bunch of flowers
+business|A company that makes or sells things
+cafeteria|Where students eat lunch
+campaign|An organized effort to win or reach a goal
+category|A group of similar things
+column|A tall support, or an up-and-down row
+committee|A group chosen to do a job
+competition|A contest
+courageous|Very brave
+criticize|To point out faults
+curiosity|The wish to learn or know
+dessert|A sweet dish after dinner
+disappear|To vanish
+discipline|Self-control and training
+disease|An illness
+electrician|A person who fixes wiring
+equipment|Tools needed for a job
+existence|The state of being real
+experience|Something you have done or lived through
+familiar|Well known to you
+foreign|From another country
+gauge|A tool that measures
+genuine|Real, not fake
+grammar|The rules of a language
+handkerchief|A cloth for wiping your nose
+height|How tall something is
+humorous|Funny
+immediately|Right now
+independent|Able to do things alone
+intelligence|The ability to learn and understand
+interrupt|To break in while someone is talking
+jealous|Wanting what someone else has
+knowledge|What you know
+leisure|Free time
+maintenance|The work of keeping things in good shape
+marriage|The union of two spouses
+miniature|A very small version
+misspell|To write a word with the wrong letters
+nuisance|An annoying person or thing
+opponent|The person you play against
+pamphlet|A thin booklet
+persuade|To talk someone into something
+physician|A medical doctor
+pigeon|A gray city bird
+possession|Something you own
+psychology|The study of the mind
+recommend|To suggest something as good
+referee|The official in a game
+religious|Having to do with faith
+sergeant|A police or army rank
+sincerely|A polite way to end a letter
+soldier|A person in the army
+strength|How strong you are
+success|Reaching your goal
+temperature|How hot or cold it is
+twelfth|Right after eleventh
+vehicle|A car, truck or bus
+villain|The bad guy in a story
+yacht|A fancy boat`,
     expert: `acquiesce|To agree without protest|ak-wee-ESS
 ambiguous|Having more than one possible meaning|am-BIG-yoo-us
 anachronism|Something in the wrong time period|uh-NAK-ruh-niz-um
@@ -365,7 +543,55 @@ surreptitious|Done secretly so no one notices|sur-up-TISH-us
 sycophant|A person who flatters to get ahead|SIK-uh-funt
 ubiquitous|Found everywhere|yoo-BIK-wih-tus
 unanimous|Agreed to by everyone|yoo-NAN-ih-mus
-vicarious|Felt through someone else's experience|vy-KAIR-ee-us`
+vicarious|Felt through someone else's experience|vy-KAIR-ee-us
+abstemious|Not eating or drinking too much|ab-STEE-mee-us
+adversary|An opponent or enemy|AD-ver-sair-ee
+aesthetic|Having to do with beauty|es-THET-ik
+amicable|Friendly and peaceful|AM-ih-kuh-bul
+apocryphal|Probably not true, though widely told|uh-POK-ruh-ful
+arduous|Very hard and tiring|AR-joo-us
+beneficiary|A person who receives a benefit|ben-uh-FISH-ee-air-ee
+benevolent|Kind and generous|buh-NEV-uh-lent
+capricious|Changing suddenly without reason|kuh-PRISH-us
+chronological|In order of time|kron-uh-LOJ-ih-kul
+circuitous|Taking a long, roundabout way|ser-KYOO-ih-tus
+colloquial|Used in everyday casual speech|kuh-LOH-kwee-ul
+commemorate|To honor the memory of something|kuh-MEM-uh-rayt
+complacent|Too satisfied to try harder|kum-PLAY-sent
+concurrence|Agreement|kun-KUR-ens
+contemporary|From the present time|kun-TEM-puh-rair-ee
+debilitate|To make very weak|dih-BIL-ih-tayt
+deleterious|Harmful|del-ih-TEER-ee-us
+discrepancy|A difference between things that should match|dih-SKREP-un-see
+disseminate|To spread widely|dih-SEM-uh-nayt
+eccentric|Odd in a charming way|ek-SEN-trik
+effervescent|Bubbly|ef-er-VES-ent
+eloquent|Speaking beautifully and clearly|EL-uh-kwent
+embarrassment|A feeling of shame or awkwardness|em-BAIR-us-ment
+enigmatic|Mysterious and hard to understand|en-ig-MAT-ik
+euphemism|A mild word used in place of a harsh one|YOO-fuh-miz-um
+exhilarate|To make very happy and excited|ig-ZIL-uh-rayt
+fluorescent|Giving off a bright glowing light|flor-ES-ent
+heterogeneous|Made up of many different kinds|het-er-uh-JEE-nee-us
+hypothesis|An idea you can test|hy-POTH-uh-sis
+incessant|Never stopping|in-SES-ent
+irrelevant|Not related to the subject|ih-REL-uh-vent
+itinerary|A plan for a trip|eye-TIN-uh-rair-ee
+labyrinth|A maze|LAB-uh-rinth
+loquacious|Very talkative|loh-KWAY-shus
+melancholy|A deep, quiet sadness|MEL-un-kol-ee
+miscellaneous|A mix of different things|mis-uh-LAY-nee-us
+nostalgia|A longing for the past|nuh-STAL-juh
+omniscient|Knowing everything|om-NISH-ent
+phenomenon|A remarkable event or fact|fuh-NOM-uh-non
+pragmatic|Practical|prag-MAT-ik
+precipice|The edge of a steep cliff|PRES-uh-pis
+questionnaire|A list of questions to answer|kwes-chuh-NAIR
+sovereignty|Supreme power to rule|SOV-rin-tee
+superfluous|More than is needed|soo-PUR-floo-us
+tenacious|Refusing to give up|tuh-NAY-shus
+vacillate|To keep going back and forth on a choice|VAS-uh-layt
+vengeance|Punishment in return for a wrong|VEN-jens`
   };
   const STEPS = [];
   for (const k in L) {
@@ -376,6 +602,7 @@ vicarious|Felt through someone else's experience|vy-KAIR-ee-us`
     STEPS.push(a.slice(0, m), a.slice(m));
   }
   const START = { easy: 0, mid: 2, hard: 4, expert: 6 };
+  const MAX = 40;
   const LV = [["kid", "Little kid guesser"], ["easy", "Beginner speller"], ["mid", "Middle speller"], ["hard", "Tricky speller"], ["expert", "College speller"]];
   const $ = (s) => document.querySelector(s), esc = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const fresh = () => ({ at: "home", v: 2, wait: 10, used: [], ps: [{ n: "Little bee", l: "kid" }, { n: "Big kid", l: "mid" }, { n: "Grown-up", l: "hard" }] });
@@ -391,9 +618,9 @@ vicarious|Felt through someone else's experience|vy-KAIR-ee-us`
   const btn = (a, t, c = "") => `<button data-a="${a}" class="${c}">${t}</button>`;
   const opts = (a, v, f = (x) => x) => a.map((n) => `<option value="${n}" ${n === v ? "selected" : ""}>${f(n)}</option>`).join("");
   const V = {
-    home: () => `<main class="home"><div class="hero">${bee}<h1>Family spelling bee</h1><p>Stand with your back to the TV. The couch sees your word, you don’t.</p></div>
-<div class="card">${S.ps.map((p, i) => `<div class="pl"><input id="n${i}" data-i="${i}" maxlength="14" value="${esc(p.n)}" aria-label="Player ${i + 1} name"><select id="l${i}" data-i="${i}" aria-label="Player ${i + 1} level">${LV.map(([k, t]) => `<option value="${k}" ${k === p.l ? "selected" : ""}>${t}</option>`).join("")}</select><button data-a="del" data-i="${i}" aria-label="Remove ${esc(p.n)}">×</button></div>`).join("")}
-<div class="row">${btn("add", "Add player")}<label for="wt">Get ready <select id="wt">${opts([5, 10, 15, 20], S.wait, (n) => n + " sec")}</select></label></div>
+    home: () => `<main class="home${S.ps.length > 5 ? " many" : ""}" style="--cols:${S.ps.length > 24 ? 4 : S.ps.length > 12 ? 3 : 2};--rows:${Math.ceil(S.ps.length / (S.ps.length > 24 ? 4 : S.ps.length > 12 ? 3 : 2))}"><div class="hero">${bee}<h1>Family spelling bee</h1><p>Stand with your back to the TV. The couch sees your word, you don’t.</p></div>
+<div class="card"><div class="list">${S.ps.map((p, i) => `<div class="pl"><input id="n${i}" data-i="${i}" maxlength="14" value="${esc(p.n)}" aria-label="Player ${i + 1} name"><select id="l${i}" data-i="${i}" aria-label="Player ${i + 1} level">${LV.map(([k, t]) => `<option value="${k}" ${k === p.l ? "selected" : ""}>${S.ps.length > 24 ? t.replace(/ (speller|guesser)/, "") : t}</option>`).join("")}</select><button data-a="del" data-i="${i}" aria-label="Remove ${esc(p.n)}">×</button></div>`).join("")}</div>
+<div class="row">${S.ps.length < MAX ? btn("add", "Add player") + btn("add5", "Add 5") : ""}<span>${S.ps.length} players</span><label for="wt">Get ready <select id="wt">${opts([5, 10, 15, 20], S.wait, (n) => n + " sec")}</select></label></div>
 ${btn("start", "Start the bee", "go")}<p class="turn">Turn your phone sideways to fill the TV.</p><p class="tip">Round one is practice. After that, miss a word and you’re out. Last one standing wins.</p></div></main>`,
     intro: () => {
       const n = left_().length, t = S.r ? "Round " + S.r : "Practice!", col = ["#fffdf6", "#7fd0f7", "#d5331f", "#f9b91c", "#ffe680"];
@@ -407,7 +634,7 @@ ${btn("start", "Start the bee", "go")}<p class="turn">Turn your phone sideways t
     word: () => `${S.w.p ? `<div class="pic">${S.w.p}</div>` : ""}<div class="word">${esc(S.w.w)}</div>${S.w.say ? `<p><b>Say: ${esc(S.w.say)}</b></p>` : ""}<p>${S.w.d ? esc(S.w.d) : "Describe it, but don’t say it!"}</p><div class="row">${S.r ? btn("yes", "Got it", "yes") + btn("no", "Missed it", "no") : btn("yes", "Next player", "go")}${btn("swap", "New word", "quiet")}</div>`,
     end: () => {
       const a = [...S.ps].sort((x, y) => (y.out || 99) - (x.out || 99));
-      return `${bee}<h2>${esc(a[0].n)} wins the bee!</h2><div class="rank">${a.slice(1).map((p) => `<span>${esc(p.n)}: out in round ${p.out}</span>`).join("")}</div><div class="row">${btn("start", "Play again", "go")}${btn("home", "Change players")}${btn("undo", "Undo last answer", "quiet")}</div>`;
+      return `${bee}<h2>${esc(a[0].n)} wins the bee!</h2><div class="rank${a.length > 7 ? " lots" : ""}">${a.slice(1).map((p) => `<span>${esc(p.n)}: out in round ${p.out}</span>`).join("")}</div><div class="row">${btn("start", "Play again", "go")}${btn("home", "Change players")}${btn("undo", "Undo last answer", "quiet")}</div>`;
     }
   };
   const soon = () => Date.now() - shown < 700;
@@ -422,7 +649,13 @@ ${btn("start", "Start the bee", "go")}<p class="turn">Turn your phone sideways t
   }
   const A = {
     add() {
-      if (S.ps.length < 10) S.ps.push({ n: "Player " + (S.ps.length + 1), l: "mid" });
+      if (S.ps.length >= MAX) return;
+      let n = 1;
+      while (S.ps.some((p) => p.n === "Player " + n)) n++;
+      S.ps.push({ n: "Player " + n, l: "mid" });
+    },
+    add5() {
+      for (let i = 0; i < 5; i++) A.add();
     },
     del(e) {
       if (S.ps.length > 2) S.ps.splice(e.dataset.i, 1);
@@ -466,9 +699,14 @@ ${btn("start", "Start the bee", "go")}<p class="turn">Turn your phone sideways t
     }
   };
   document.addEventListener("click", (e) => {
+    var _a2;
     const b = e.target.closest("[data-a]");
     if (b) {
-      if (!A[b.dataset.a](b)) draw2();
+      const a = b.dataset.a;
+      if (!A[a](b)) {
+        draw2();
+        if (keys && /^add/.test(a)) (_a2 = $(`[data-a=${a}]`)) == null ? void 0 : _a2.focus();
+      }
     } else if (e.target.closest("#tap")) tap2();
   });
   document.addEventListener("input", (e) => {
