@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Family spelling bee</title>
+<meta name="description" content="A family spelling bee tournament for the TV. Little kids guess, everyone else spells.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spelling bee"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#ffc83a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--honey:#ffc83a;--comb:#f9b91c;--sky:#7fd0f7;--ink:#35200a;--white:#fffdf6;--red:#d5331f;--green:#1c7a3e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}html{background:var(--honey)}body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}:fullscreen [data-a=full]{display:none}
+.turn{display:none;font-weight:700}@media(orientation:portrait) and (max-width:620px){.turn{display:block}}
+body{margin:0;overscroll-behavior:none;background:var(--honey);color:var(--ink);font:500 17px/1.35 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body.kid{background:var(--sky)}
+h1,h2,p{margin:0}h1,h2{font-weight:700;line-height:1.05;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;padding:8px 18px;background:var(--white);font-weight:600;cursor:pointer;box-shadow:0 3px 0 #35200a40;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:none}
+button.go{background:var(--ink);color:#fff}
+button.quiet{background:#ffffff70;box-shadow:none}
+:focus-visible{outline:.7vh solid var(--red);outline:max(4px,.7vh) solid var(--red);outline-offset:.4vh;outline-offset:max(3px,.4vh)}.stage button:focus-visible{outline-color:#fff;box-shadow:0 0 0 1.2vh var(--ink);box-shadow:0 0 0 max(7px,1.2vh) var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100%;display:flex;flex-direction:column}
+.home{flex:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:4vw;gap:clamp(16px,4vw,56px);align-items:center;padding:16px 4vw;padding:16px max(16px,4vw);max-width:1240px;margin:auto;width:100%}
+.hero{text-align:center}.hero svg{width:100%;width:min(100%,46vh,360px)}
+.hero h1{font-size:5.4vw;font-size:clamp(32px,5.4vw,64px)}.hero p{margin-top:8px}
+.card{background:var(--white);border-radius:22px;padding:16px;display:grid;gap:10px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 44px;gap:8px}
+input,select{height:46px;width:100%;border:2px solid #35200a59;border-radius:12px;background:#fff;padding:0 10px;font-size:16px;-webkit-user-select:text;user-select:text}
+.pl button{padding:0;background:none;box-shadow:none;font-size:22px}
+.card label{display:flex;align-items:center;gap:10px}.card label select{width:auto}
+.card .row{justify-content:space-between}.tip{font-size:15px}
+@media(max-width:620px){.home{grid-template-columns:minmax(0,1fr)}.hero svg{width:190px}}
+/* game */
+.game{flex:1;display:flex;flex-direction:column}#tap{cursor:pointer}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 2vw;padding:8px max(12px,2vw)}
+.bar span{margin-right:auto;font-weight:600;font-size:4.6vmin;font-size:clamp(16px,4.6vmin,40px)}
+.bar button{padding:4px 14px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;gap:clamp(6px,2vh,24px);padding:0 3vw 2vh;padding:0 3vw max(10px,2vh);text-align:center}
+.stage h2{font-size:11vmin;font-size:clamp(30px,11vmin,120px)}
+.stage p{font-size:6vmin;font-size:clamp(18px,6vmin,60px);max-width:28em;text-wrap:balance}
+.stage .row button{font-size:4.6vmin;font-size:clamp(17px,4.6vmin,38px);padding:.4em 1em}
+.stage .yes{background:var(--green);color:#fff}.stage .no{background:var(--red);color:#fff}
+.rank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rank span{background:#ffffff80;border-radius:14px;padding:4px 18px;font-weight:600;font-size:5vmin;font-size:clamp(18px,5vmin,44px)}.rank .top{background:var(--ink);color:#fff}
+.pic{font-size:24vmin;line-height:1.05}
+.word{font-weight:700;line-height:1.05;white-space:nowrap;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2)}}
+.intro{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;padding:0 4vw;cursor:pointer}
+.intro h2{position:relative;font-size:15vw;font-size:min(15vw,34vh);white-space:nowrap}
+.intro h2 span{display:inline-block;white-space:pre;animation:drop .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.9s + var(--i)*.07s)}
+@keyframes drop{from{transform:translateY(-110vh) rotate(-40deg)}}
+.intro p{position:relative;font-size:7.5vmin;font-size:clamp(20px,7.5vmin,72px);font-weight:600;animation:pop2 .5s 2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop2{from{transform:scale(0)}}
+.intro i{position:absolute;left:50%;top:50%;width:var(--z);height:calc(var(--z)*1.1);margin:calc(var(--z)/-2);background:var(--c);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:burst 2.6s .8s cubic-bezier(.1,.8,.3,1) both;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+@keyframes burst{from{transform:scale(0)}}
+.intro .bee{position:absolute;left:0;top:50%;width:34vmin;z-index:1;animation:fly 4.4s linear both}
+@keyframes fly{0%{transform:translate(-40vmin,10vh) rotate(-8deg)}12%{transform:translate(18vw,-40vh) rotate(12deg)}24%{transform:translate(42vw,0) rotate(-14deg)}36%{transform:translate(66vw,-44vh) rotate(14deg)}48%{transform:translate(105vw,-10vh) rotate(0)}49%{transform:translate(105vw,26vh) scaleX(-1)}62%{transform:translate(66vw,30vh) scaleX(-1) rotate(10deg)}75%{transform:translate(36vw,24vh) scaleX(-1) rotate(-10deg)}100%{transform:translate(-45vmin,30vh) scaleX(-1)}}
+@media(prefers-reduced-motion:reduce){.intro .bee{display:none}}
+.count{font-weight:700;line-height:1;font-size:26vmin}
+.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
+.stage .bee{width:28vmin;width:clamp(80px,28vmin,280px)}
+/* TV and sideways phone: use the whole wide screen, readable from the couch */
+@media(orientation:landscape){
+.bar{padding:1.5vh 3vw 0}.bar span{font-size:5.5vh;font-size:clamp(16px,5.5vh,64px)}.bar button{font-size:3.4vh;font-size:clamp(14px,3.4vh,34px);min-height:6vh;min-height:max(36px,6vh);padding:2px 1em}
+.stage{gap:1.6vh;padding:0 3vw 3vh}
+.stage h2{font-size:13vh}.stage p{font-size:7vh;font-size:clamp(18px,7vh,84px);max-width:88vw}
+.stage .row button{font-size:5.6vh;font-size:clamp(17px,5.6vh,64px);padding:.3em 1.1em;border-radius:.5em}
+.stage .row{gap:1.2vw;gap:max(10px,1.2vw)}.stage.at-ready{gap:1.2vh}.stage.at-ready h2{font-size:12vh}.stage.at-ready p{font-size:5vh;font-size:clamp(15px,5vh,64px);max-width:94vw}.stage.at-ready .row button{font-size:3.8vh;font-size:clamp(14px,3.8vh,44px);min-height:7vh;min-height:max(36px,7vh)}
+.pic{font-size:27vh}.count{font-size:26vh}.stage .bee{width:30vh}.rank span{font-size:6vh;font-size:clamp(18px,6vh,72px)}
+.intro h2{font-size:17vw;font-size:min(17vw,38vh)}.intro p{font-size:9vh;font-size:clamp(20px,9vh,110px)}
+}
+@media(min-width:1200px) and (min-height:640px){.home{max-width:none;padding-inline:5vw;font-size:3.6vh}.hero svg{width:50vh}.hero h1{font-size:11vh}.card{padding:3vh;gap:1.8vh;border-radius:3vh}.home input,.home select{font-size:3.4vh;height:7.4vh}.home button{min-height:7.4vh}.home .tip{font-size:2.9vh}.pl{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 6vh}.pl button{font-size:3.4vh}}
+@media(max-height:480px){.bar{padding-block:3px}.home{padding-block:8px}.card{gap:6px;padding:12px}}
+@supports not (aspect-ratio:1/1){.row>*{margin:.5vh .6vw}.stage>*{margin:.7vh 0}.rank span{margin:.4vh .5vw}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bee" viewBox="0 0 240 200">
+<defs><clipPath id="bc"><ellipse cx="112" cy="126" rx="76" ry="54"/></clipPath></defs>
+<ellipse cx="92" cy="52" rx="30" ry="48" transform="rotate(-24 92 52)" fill="#fff"/><ellipse cx="138" cy="48" rx="30" ry="46" transform="rotate(16 138 48)" fill="#e4f6ff"/>
+<path d="M40 116 14 128l26 12z" fill="#35200a"/>
+<g clip-path="url(#bc)"><rect x="30" y="60" width="180" height="130" fill="#ffe680"/><path d="M66 60q-16 66 0 130h26q-14-64 0-130zM118 60q-12 66 0 130h26q-12-64 0-130z" fill="#35200a"/><path d="M30 150q80 34 170-8v50H30z" fill="#c96a00" opacity=".35"/></g>
+<circle cx="186" cy="112" r="40" fill="#ffe680"/><path d="M150 128a40 40 0 0 0 74-4q-34 24-74 4z" fill="#eeb52c"/>
+<path d="M176 76q-2-32 18-40M198 76q8-26 28-26" fill="none" stroke="#35200a" stroke-width="6" stroke-linecap="round"/><circle cx="195" cy="35" r="7" fill="#d5331f"/><circle cx="227" cy="50" r="7" fill="#d5331f"/>
+<circle cx="176" cy="106" r="8" fill="#35200a"/><circle cx="206" cy="106" r="8" fill="#35200a"/><circle cx="179" cy="103" r="3" fill="#fff"/><circle cx="209" cy="103" r="3" fill="#fff"/>
+<path d="M180 124q12 14 24 0" fill="none" stroke="#35200a" stroke-width="5" stroke-linecap="round"/><circle cx="164" cy="122" r="7" fill="#ff8d6b"/><circle cx="217" cy="122" r="7" fill="#ff8d6b"/>
+</symbol></svg>
+<div id="app"></div>
+<script>
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+var __objRest = (source, exclude) => {
+  var target = {};
+  for (var prop in source)
+    if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+      target[prop] = source[prop];
+  if (source != null && __getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(source)) {
+      if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+        target[prop] = source[prop];
+    }
+  return target;
+};
+var _a, _b, _c;
+{
+  let deal2 = function() {
+    var _a2;
+    const p = P(), a = p.l === "kid" ? KID : STEPS, pool = a[Math.min((START[p.l] || 0) + Math.max(0, S.r - 1), a.length - 1)], old = (_a2 = S.w) == null ? void 0 : _a2.w;
+    let free = pool.filter((x) => !S.used.includes(x.w));
+    if (!free.length) {
+      S.used = S.used.filter((u) => !pool.some((x) => x.w === u));
+      free = pool.filter((x) => x.w !== old);
+    }
+    S.w = free[Math.random() * free.length | 0];
+    S.used.push(S.w.w);
+  }, fit2 = function() {
+    const w = $(".word");
+    if (!w) return;
+    let z = innerHeight * (S.w.p ? 0.28 : S.w.say ? 0.34 : 0.44);
+    w.style.fontSize = z + "px";
+    w.style.width = "max-content";
+    const k = $("#app").clientWidth * 0.93 / w.offsetWidth;
+    if (k < 1) w.style.fontSize = z * k + "px";
+  }, draw2 = function() {
+    var _a2;
+    clearInterval(timer);
+    save();
+    const g = S.at === "ready" || S.at === "word";
+    if (S.at === "ready") {
+      left = S.wait;
+      timer = setInterval(() => {
+        if (--left < 1) {
+          S.at = "word";
+          draw2();
+        } else $("#ct").textContent = left;
+      }, 1e3);
+    }
+    document.body.className = g && P().l === "kid" ? "kid" : "";
+    if (S.at === "intro") timer = setTimeout(() => {
+      S.at = "ready";
+      draw2();
+    }, 4600);
+    $("#app").innerHTML = S.at === "home" ? V.home() : S.at === "intro" ? V.intro() : g ? `<div class="game" ${S.at === "ready" ? 'id="tap" role="button" tabindex="0" aria-label="Show the word now"' : ""}><div class="bar"><span>${S.at === "word" ? esc(P().n) + ": " : ""}${name()}</span>${document.fullscreenEnabled ? btn("full", "Full screen", "quiet") : ""}${btn("home", "Quit", "quiet")}</div><main class="stage at-${S.at}">${V[S.at]()}</main></div>` : `<main class="stage">${V.end()}</main>`;
+    fit2();
+    shown = Date.now();
+    if (keys) (_a2 = main_()) == null ? void 0 : _a2.focus({ preventScroll: true });
+  }, tap2 = function() {
+    if (!soon()) {
+      S.at = S.at === "intro" ? "ready" : "word";
+      draw2();
+    }
+  }, turn2 = function(ok) {
+    const _a2 = S, { undo } = _a2, old = __objRest(_a2, ["undo"]);
+    S.undo = JSON.stringify(old);
+    const p = P(), i = S.ps.findIndex((q, i2) => i2 > S.t && !q.out);
+    S.again = 0;
+    S.at = "ready";
+    if (S.r && !ok) p.miss = 1;
+    S.msg = !S.r ? "Just practice. Nobody is out." : ok ? `${p.n} got it!` : `${p.n} missed it and is out!`;
+    if (i >= 0) S.t = i;
+    else {
+      S.at = "intro";
+      const inn = left_(), ok_ = inn.filter((q) => !q.miss);
+      if (!S.r) {
+        S.r = 1;
+        S.msg = "Practice is over. Now it counts!";
+      } else if (!ok_.length) {
+        S.again = 1;
+        S.msg = `Everybody missed, so nobody is out. Round ${S.r} again!`;
+      } else {
+        inn.forEach((q) => {
+          if (q.miss) q.out = S.r;
+        });
+        if (ok_.length === 1) {
+          S.at = "end";
+          return;
+        }
+        S.r++;
+        S.msg += ` On to round ${S.r} with harder words.`;
+      }
+      S.ps.forEach((q) => q.miss = 0);
+      S.t = S.ps.findIndex((q) => !q.out);
+    }
+    deal2();
+  }, boot2 = function(d) {
+    var _a2;
+    try {
+      d = (d == null ? void 0 : d.ps) ? d : JSON.parse(localStorage.getItem("fambee"));
+    } catch (e) {
+    }
+    if ((_a2 = d == null ? void 0 : d.ps) == null ? void 0 : _a2.length) {
+      S = __spreadValues(__spreadValues({}, fresh()), d);
+      if (!V[S.at] || d.v !== 2) S.at = "home";
+      while (S.ps.length < 2) A.add();
+    }
+    if (S.at === "word") S.at = "ready";
+    draw2();
+  };
+  var deal = deal2, fit = fit2, draw = draw2, tap = tap2, turn = turn2, boot = boot2;
+  const KID = [
+    "cat🐱 dog🐶 cow🐮 pig🐷 duck🦆 fish🐟 frog🐸 bee🐝 lion🦁 bear🐻 bunny🐰 horse🐴 monkey🐵 sun☀️ moon🌙 star⭐ apple🍎 banana🍌 pizza🍕 cookie🍪 egg🥚 cake🎂 milk🥛 car🚗 bus🚌 train🚂 ball⚽ hat🎩 shoe👟 bed🛏️ baby👶 nose👃",
+    "owl🦉 snake🐍 whale🐳 turtle🐢 spider🕷️ penguin🐧 elephant🐘 giraffe🦒 rain🌧️ rainbow🌈 snowman⛄ tree🌳 flower🌻 carrot🥕 boat⛵ airplane✈️ bike🚲 rocket🚀 balloon🎈 sock🧦 door🚪 key🔑 clock⏰ book📖 drum🥁 robot🤖 umbrella☂️ present🎁",
+    "volcano🌋 castle🏰 dinosaur🦕 octopus🐙 kangaroo🦘 pineapple🍍 popcorn🍿 pretzel🥨 pirate🏴‍☠️ treasure💎 crown👑 camera📷 guitar🎸 piano🎹 telescope🔭 magnet🧲 ladder🪜 bridge🌉 mermaid🧜‍♀️ dragon🐉 ghost👻 fire🔥 tent⛺ map🗺️ backpack🎒 toothbrush🪥 helicopter🚁 tractor🚜 cactus🌵 mushroom🍄"
+  ].map((t) => t.split(" ").map((x) => {
+    const w = x.match(/^[a-z]+/)[0];
+    return { w, p: x.slice(w.length) };
+  }));
+  const L = {
+    easy: `jump|To push off the ground with your feet|I can _ over the puddle.
+ship|A very big boat|The _ sailed across the sea.
+frog|A green animal that hops|The _ sat on a lily pad.
+milk|A white drink that comes from cows|I pour _ on my cereal.
+hand|It has five fingers|Raise your _ to ask a question.
+nest|A bird's home|The bird laid eggs in its _.
+rain|Water that falls from clouds|We got wet in the _.
+cake|A sweet treat for birthdays|Blow out the candles on the _.
+snow|Cold white flakes from the sky|We built a fort in the _.
+tree|A tall plant with a trunk|A squirrel ran up the _.
+book|It has pages to read|She read a _ before bed.
+moon|It shines in the night sky|The _ is full tonight.
+star|A tiny light in the night sky|Make a wish on a _.
+lamp|It lights up a room|Please turn on the _.
+drum|You hit it to make music|He plays the _ in a band.
+sand|You find it at the beach|We made a castle out of _.
+clap|To hit your hands together|Everyone began to _ after the song.
+green|The color of grass|The leaves are _ in spring.
+sleep|What you do at night|I _ with my teddy bear.
+truck|A big vehicle that carries things|The _ was full of boxes.
+black|The darkest color|The cat has _ fur.
+happy|How you feel when you smile|The puppy makes me _.
+water|You drink it when you are thirsty|May I have a glass of _?
+apple|A crunchy fruit|I ate a red _ at lunch.
+house|A building where people live|Our _ has a blue door.
+smile|A happy look on your face|Her _ lit up the room.
+bread|You use it to make a sandwich|We baked fresh _ today.
+three|The number after two|A tricycle has _ wheels.
+chair|A seat with a back|Pull up a _ and sit down.
+funny|It makes you laugh|Grandpa told a _ joke.`,
+    mid: `because|For the reason that|We stayed inside _ it was raining.
+friend|Someone you like and trust|My best _ lives next door.
+kitchen|The room where you cook|The _ smells like cookies.
+weather|What it is like outside, such as sunny or windy|The _ is perfect for a picnic.
+giraffe|The tallest animal|The _ ate leaves from the treetop.
+library|A place to borrow books|We returned our books to the _.
+penguin|A black and white bird that swims|The _ slid across the ice.
+thought|An idea in your mind|I just had a funny _.
+blanket|It keeps you warm in bed|Wrap yourself in a warm _.
+surprise|Something you did not expect|The party was a complete _.
+island|Land with water all around it|They rowed to a tiny _.
+castle|A large stone home for a king or queen|The _ had four tall towers.
+dinosaur|A giant reptile from long ago|The museum has a _ skeleton.
+favorite|The one you like the most|Blue is my _ color.
+sandwich|Food between two slices of bread|I packed a turkey _.
+mountain|Land that rises very high|There is snow on top of the _.
+whistle|A high sound made by blowing|The coach blew her _.
+knight|A soldier in armor|The _ rode a white horse.
+butterfly|An insect with colorful wings|A _ landed on the flower.
+calendar|It shows days and months|Mark the date on the _.
+neighbor|Someone who lives near you|Our _ waters our plants.
+treasure|Gold and jewels, often hidden|The pirates buried their _.
+elephant|A huge gray animal with a trunk|The _ sprayed water everywhere.
+question|Something you ask|Raise your hand if you have a _.
+laughter|The sound of people finding things funny|The room filled with _.
+birthday|The day you were born, each year|We sang on her _.
+scissors|A tool for cutting paper|Use the _ to cut the ribbon.
+chocolate|A sweet made from cocoa|Hot _ is the best winter drink.
+different|Not the same|My socks are two _ colors.
+Wednesday|The day after Tuesday|We have practice every _.`,
+    hard: `necessary|Needed; must be done|A helmet is _ when you ride.
+rhythm|A regular beat in music|She tapped her foot to the _.
+restaurant|A place where you pay to eat a meal|We booked a table at the _.
+embarrass|To make someone feel awkward|Please don't _ me in front of my friends.
+separate|To move apart|_ the whites from the colors.
+definitely|Without any doubt|I will _ be there tonight.
+government|The group that runs a country|The _ passed a new law.
+environment|The natural world around us|Recycling helps the _.
+vacuum|A machine that sucks up dirt|Please _ the carpet.
+beginning|The start|I missed the _ of the movie.
+occasion|A special event|She wore a gown for the _.
+mischievous|Playfully naughty|The _ kitten unrolled the yarn.
+license|An official permit, as for driving|He finally got his driver's _.
+pneumonia|A serious lung illness|The doctor treated his _.
+lieutenant|A military or police officer|The _ gave the order.
+accommodate|To make room for|The hotel can _ sixty guests.
+guarantee|A firm promise|The toaster has a two-year _.
+privilege|A special right or honor|It is a _ to meet you.
+conscience|Your inner sense of right and wrong|My _ told me to be honest.
+parallel|Side by side and never meeting|Train tracks run _ to each other.
+receipt|Paper that proves you paid|Keep the _ in case you return it.
+colonel|An army officer above a major|The _ saluted the troops.
+souvenir|Something you keep to remember a trip|I bought a _ in Paris.
+exaggerate|To make something sound bigger than it is|Fishermen tend to _.
+broccoli|A green vegetable like a tiny tree|Finish your _ before dessert.
+hygiene|Keeping yourself clean|Washing your hands is good _.
+bizarre|Very strange|I had a _ dream last night.
+cemetery|A place where people are buried|The old _ is on the hill.
+nauseous|Feeling sick to your stomach|The winding road made me _.
+tomorrow|The day after today|We leave early _ morning.`,
+    expert: `acquiesce|To agree without protest|ak-wee-ESS
+ambiguous|Having more than one possible meaning|am-BIG-yoo-us
+anachronism|Something in the wrong time period|uh-NAK-ruh-niz-um
+archetype|A perfect or original example|AR-kih-type
+assuage|To ease or calm|uh-SWAYJ
+belligerent|Hostile and ready to fight|buh-LIJ-er-ent
+bureaucracy|A system with many offices and rules|byoo-ROK-ruh-see
+cacophony|A harsh mix of loud sounds|kuh-KOF-uh-nee
+camaraderie|Friendship and trust within a group|kah-muh-RAH-duh-ree
+catastrophe|A sudden, terrible disaster|kuh-TAS-truh-fee
+charisma|Charm that draws people in|kuh-RIZ-muh
+clandestine|Done in secret|klan-DES-tin
+conscientious|Careful to do things right|kon-shee-EN-shus
+connoisseur|An expert judge of taste|kon-uh-SUR
+corroborate|To back up with evidence|kuh-ROB-uh-rayt
+dichotomy|A split into two opposite parts|dy-KOT-uh-mee
+dilettante|Someone who dabbles without real commitment|DIL-ih-tahnt
+ebullient|Bubbling with cheer and energy|ih-BUL-yent
+egregious|Shockingly bad|ih-GREE-jus
+entrepreneur|Someone who starts a business|on-truh-pruh-NUR
+ephemeral|Lasting only a short time|ih-FEM-er-ul
+exacerbate|To make a problem worse|ig-ZASS-er-bayt
+facetious|Joking when it is not the time for it|fuh-SEE-shus
+fallacious|Based on a mistaken belief|fuh-LAY-shus
+gregarious|Outgoing; fond of company|grih-GAIR-ee-us
+hierarchy|A system that ranks people or things|HY-er-ar-kee
+hypocrisy|Saying one thing and doing another|hih-POK-ruh-see
+idiosyncrasy|An odd personal habit|id-ee-oh-SING-kruh-see
+impeccable|Perfect; without any flaws|im-PEK-uh-bul
+inconsequential|Not important|in-kon-sih-KWEN-shul
+indispensable|Absolutely necessary|in-dis-PEN-suh-bul
+innocuous|Harmless|ih-NOK-yoo-us
+juxtaposition|Placing two things side by side to compare|juk-stuh-puh-ZISH-un
+magnanimous|Generous and forgiving|mag-NAN-ih-mus
+meticulous|Very careful about small details|muh-TIK-yuh-lus
+mnemonic|A trick that helps you remember|nih-MON-ik
+nonchalant|Calm and seeming not to care|non-shuh-LAHNT
+ostentatious|Showy, meant to impress|os-ten-TAY-shus
+paradigm|A model or way of thinking|PAIR-uh-dime
+perseverance|Keeping going when things are hard|pur-suh-VEER-ens
+plagiarism|Passing off someone's work as your own|PLAY-juh-riz-um
+pseudonym|A made-up name used by an author|SOO-duh-nim
+quintessential|The most perfect example of something|kwin-tuh-SEN-shul
+reconnaissance|A scouting trip to gather information|rih-KON-uh-sens
+reminiscent|Bringing back memories of something|rem-uh-NISS-ent
+surreptitious|Done secretly so no one notices|sur-up-TISH-us
+sycophant|A person who flatters to get ahead|SIK-uh-funt
+ubiquitous|Found everywhere|yoo-BIK-wih-tus
+unanimous|Agreed to by everyone|yoo-NAN-ih-mus
+vicarious|Felt through someone else's experience|vy-KAIR-ee-us`
+  };
+  const STEPS = [];
+  for (const k in L) {
+    const a = L[k].split("\n").map((l) => {
+      const [w, d, s] = l.split("|");
+      return k === "expert" ? { w, d, say: s } : { w, d };
+    }).sort((a2, b) => a2.w.length - b.w.length), m = a.length >> 1;
+    STEPS.push(a.slice(0, m), a.slice(m));
+  }
+  const START = { easy: 0, mid: 2, hard: 4, expert: 6 };
+  const LV = [["kid", "Little kid guesser"], ["easy", "Beginner speller"], ["mid", "Middle speller"], ["hard", "Tricky speller"], ["expert", "College speller"]];
+  const $ = (s) => document.querySelector(s), esc = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const fresh = () => ({ at: "home", v: 2, wait: 10, used: [], ps: [{ n: "Little bee", l: "kid" }, { n: "Big kid", l: "mid" }, { n: "Grown-up", l: "hard" }] });
+  let S = fresh(), timer, left, shown = 0;
+  const P = () => S.ps[S.t], bee = '<svg class="bee bob" viewBox="0 0 240 200" aria-hidden="true"><use href="#bee"/></svg>';
+  const save = () => {
+    try {
+      localStorage.setItem("fambee", JSON.stringify(S));
+    } catch (e) {
+    }
+  };
+  const left_ = () => S.ps.filter((p) => !p.out), name = () => S.r ? `Round ${S.r}, ${left_().filter((p) => !p.miss).length} left` : "Practice round";
+  const btn = (a, t, c = "") => `<button data-a="${a}" class="${c}">${t}</button>`;
+  const opts = (a, v, f = (x) => x) => a.map((n) => `<option value="${n}" ${n === v ? "selected" : ""}>${f(n)}</option>`).join("");
+  const V = {
+    home: () => `<main class="home"><div class="hero">${bee}<h1>Family spelling bee</h1><p>Stand with your back to the TV. The couch sees your word, you don’t.</p></div>
+<div class="card">${S.ps.map((p, i) => `<div class="pl"><input id="n${i}" data-i="${i}" maxlength="14" value="${esc(p.n)}" aria-label="Player ${i + 1} name"><select id="l${i}" data-i="${i}" aria-label="Player ${i + 1} level">${LV.map(([k, t]) => `<option value="${k}" ${k === p.l ? "selected" : ""}>${t}</option>`).join("")}</select><button data-a="del" data-i="${i}" aria-label="Remove ${esc(p.n)}">×</button></div>`).join("")}
+<div class="row">${btn("add", "Add player")}<label for="wt">Get ready <select id="wt">${opts([5, 10, 15, 20], S.wait, (n) => n + " sec")}</select></label></div>
+${btn("start", "Start the bee", "go")}<p class="turn">Turn your phone sideways to fill the TV.</p><p class="tip">Round one is practice. After that, miss a word and you’re out. Last one standing wins.</p></div></main>`,
+    intro: () => {
+      const n = left_().length, t = S.r ? "Round " + S.r : "Practice!", col = ["#fffdf6", "#7fd0f7", "#d5331f", "#f9b91c", "#ffe680"];
+      const hex = Array.from({ length: 26 }, (_, i) => {
+        const a = i * 2.4, d = 24 + i * 1.5;
+        return `<i style="--x:${(Math.cos(a) * d * 0.85).toFixed(1)}vw;--y:${(Math.sin(a) * d * 0.85).toFixed(1)}vh;--r:${i * 37}deg;--z:${7 + i % 4 * 3}vmin;--c:${col[i % 5]}"></i>`;
+      }).join("");
+      return `<main class="intro" id="tap" role="button" tabindex="0" aria-label="${t}. Continue">${hex}${bee.replace(" bob", "")}<h2 aria-hidden="true">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join("")}</h2><p>${!S.r ? "Nobody goes out yet" : S.again ? "Everybody missed. Try again!" : S.r === 1 ? "Now it counts!" : n === 2 ? "Harder words. Only 2 left!" : `Harder words. ${n} players left!`}</p></main>`;
+    },
+    ready: () => `<h2>${esc(P().n)}, you’re up!</h2><p>Stand in front of the TV and face the couch. No turning around!</p><div class="count" id="ct">${left}</div>${S.msg ? `<p class="msg"><b>${esc(S.msg)}</b></p>` : ""}${S.undo ? `<div class="row">${btn("undo", "Undo last answer", "quiet")}</div>` : ""}`,
+    word: () => `${S.w.p ? `<div class="pic">${S.w.p}</div>` : ""}<div class="word">${esc(S.w.w)}</div>${S.w.say ? `<p><b>Say: ${esc(S.w.say)}</b></p>` : ""}<p>${S.w.d ? esc(S.w.d) : "Describe it, but don’t say it!"}</p><div class="row">${S.r ? btn("yes", "Got it", "yes") + btn("no", "Missed it", "no") : btn("yes", "Next player", "go")}${btn("swap", "New word", "quiet")}</div>`,
+    end: () => {
+      const a = [...S.ps].sort((x, y) => (y.out || 99) - (x.out || 99));
+      return `${bee}<h2>${esc(a[0].n)} wins the bee!</h2><div class="rank">${a.slice(1).map((p) => `<span>${esc(p.n)}: out in round ${p.out}</span>`).join("")}</div><div class="row">${btn("start", "Play again", "go")}${btn("home", "Change players")}${btn("undo", "Undo last answer", "quiet")}</div>`;
+    }
+  };
+  const soon = () => Date.now() - shown < 700;
+  async function big() {
+    var _a2, _b2;
+    if (!document.fullscreenEnabled) return;
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      await ((_b2 = (_a2 = screen.orientation) == null ? void 0 : _a2.lock) == null ? void 0 : _b2.call(_a2, "landscape"));
+    } catch (e) {
+    }
+  }
+  const A = {
+    add() {
+      if (S.ps.length < 10) S.ps.push({ n: "Player " + (S.ps.length + 1), l: "mid" });
+    },
+    del(e) {
+      if (S.ps.length > 2) S.ps.splice(e.dataset.i, 1);
+    },
+    yes() {
+      if (soon()) return 1;
+      turn2(true);
+    },
+    no() {
+      if (soon()) return 1;
+      turn2(false);
+    },
+    swap() {
+      if (soon()) return 1;
+      deal2();
+    },
+    undo() {
+      if (S.undo) S = __spreadProps(__spreadValues({}, JSON.parse(S.undo)), { undo: "" });
+    },
+    start() {
+      big();
+      S.ps.forEach((p, i) => {
+        p.n = p.n.trim() || "Player " + (i + 1);
+        p.out = p.miss = 0;
+      });
+      S.msg = "";
+      S.undo = "";
+      S.t = 0;
+      S.r = 0;
+      S.again = 0;
+      deal2();
+      S.at = "intro";
+      awake();
+    },
+    home() {
+      S.at = "home";
+    },
+    full() {
+      big();
+      return 1;
+    }
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]");
+    if (b) {
+      if (!A[b.dataset.a](b)) draw2();
+    } else if (e.target.closest("#tap")) tap2();
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target, i = t.dataset.i;
+    if (t.id === "wt") S.wait = +t.value;
+    else if (t.id[0] === "n") S.ps[i].n = t.value;
+    else S.ps[i].l = t.value;
+    save();
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((S.at === "ready" || S.at === "intro") && /^( |Enter)$/.test(e.key) && !e.repeat && !e.target.closest("[data-a]")) {
+      e.preventDefault();
+      tap2();
+    }
+  });
+  let keys = !matchMedia("(pointer:coarse)").matches;
+  const main_ = () => S.at === "home" ? $("[data-a=start]") : S.at === "ready" ? null : $(".stage .row button");
+  document.addEventListener("keydown", (e) => {
+    var _a2;
+    const c = document.activeElement, k = e.key.replace("Arrow", "");
+    if (k === "Enter" && c.tagName === "SELECT") {
+      e.preventDefault();
+      c.selectedIndex = (c.selectedIndex + 1) % c.length;
+      c.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    if (!/^(Left|Right|Up|Down)$/.test(k)) return;
+    keys = true;
+    if (c.tagName === "INPUT" && c.value && (k === "Left" ? c.selectionStart > 0 : k === "Right" && c.selectionEnd < c.value.length)) return;
+    e.preventDefault();
+    const all = [...document.querySelectorAll("#app button,#app input,#app select")].filter((x) => x.offsetWidth);
+    if (!all.includes(c)) {
+      (_a2 = main_() || $(".stage .row button") || all[0]) == null ? void 0 : _a2.focus();
+      return;
+    }
+    const mid = (x) => {
+      const r = x.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2];
+    }, [x0, y0] = mid(c);
+    let best, score = 1e9;
+    for (const x of all) {
+      const [x1, y1] = mid(x), dx = x1 - x0, dy = y1 - y0, h2 = k === "Left" || k === "Right", go = h2 ? k === "Right" ? dx : -dx : k === "Down" ? dy : -dy, side = Math.abs(h2 ? dy : dx);
+      if (x === c || go < 8 || h2 && side > go) continue;
+      const n = go + side * (h2 ? 3 : 0.3);
+      if (n < score) {
+        score = n;
+        best = x;
+      }
+    }
+    if (best) {
+      best.focus();
+      best.scrollIntoView({ block: "nearest" });
+    }
+  });
+  document.addEventListener("pointerdown", (e) => keys = e.pointerType !== "touch");
+  const awake = () => {
+    var _a2;
+    try {
+      (_a2 = navigator.wakeLock) == null ? void 0 : _a2.request("screen").catch(() => {
+      });
+    } catch (e) {
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && S.at !== "home") awake();
+  });
+  addEventListener("resize", fit2);
+  (_a = document.fonts) == null ? void 0 : _a.ready.then(fit2);
+  const h = (_b = window.claude) == null ? void 0 : _b.hot;
+  (_c = h == null ? void 0 : h.snapshot) == null ? void 0 : _c.call(h, () => S);
+  (h == null ? void 0 : h.ready) ? h.ready(boot2) : boot2(h == null ? void 0 : h.data);
+}
+</script></body></html>
